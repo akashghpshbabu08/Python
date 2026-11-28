@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Attendant - Mall Park{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Welcome back, {{ session.username }}</p>
+    <h1>Attendant Dashboard</h1>
+    <p class="lead">Log vehicles in and out, and keep an eye on every slot.</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+{# --- Summary metrics: free vs occupied, per vehicle type --- #}
+<section class="stats pull-up">
+  {% for vtype in ['Car', 'Bike'] %}
+  <div class="stat-card">
+    <h3>{{ vtype }} slots</h3>
+    <div class="stat-row"><span>Free</span><b class="free">{{ summary[vtype].free }}</b></div>
+    <div class="stat-row"><span>Occupied</span><b class="occupied">{{ summary[vtype].occupied }}</b></div>
+  </div>
+  {% endfor %}
+  <div class="stat-card">
+    <h3>Total</h3>
+    <div class="stat-row"><span>Free</span><b class="free">{{ summary.Car.free + summary.Bike.free }}</b></div>
+    <div class="stat-row"><span>Occupied</span><b class="occupied">{{ summary.Car.occupied + summary.Bike.occupied }}</b></div>
+  </div>
+</section>
+
+{# --- Operational forms --- #}
+<h2 class="section-title">Gate operations</h2>
+<section class="panels">
+  <form class="glass" method="post" action="{{ url_for('vehicle_entry') }}">
+    <h2>Vehicle Entry</h2>
+    <p class="hint">Allocates the first free slot of the chosen type</p>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="entry_vehicle">Registration number</label>
+    <input id="entry_vehicle" name="vehicle_number" placeholder="e.g. KA 01 AB 1234" required maxlength="15">
+    <label for="vehicle_type">Vehicle type</label>
+    <select id="vehicle_type" name="vehicle_type" required>
+      <option value="Car">Car</option>
+      <option value="Bike">Bike</option>
+    </select>
+    <button class="block" type="submit">Allocate slot</button>
+  </form>
+
+  <form class="glass" method="post" action="{{ url_for('vehicle_exit') }}">
+    <h2>Vehicle Exit</h2>
+    <p class="hint">Exit time is editable so you can test different durations</p>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="exit_vehicle">Registration number</label>
+    <input id="exit_vehicle" name="vehicle_number" value="{{ exit_vehicle }}" placeholder="e.g. KA 01 AB 1234" required maxlength="15">
+    <label for="exit_time">Exit time</label>
+    <input id="exit_time" name="exit_time" type="datetime-local" value="{{ default_exit_time }}" required>
+    <button class="block" type="submit">Calculate fee &amp; release slot</button>
+  </form>
+</section>
+
+{# --- Interactive slot table --- #}
+<h2 class="section-title">All slots</h2>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Slot</th><th>Type</th><th>Status</th><th>Vehicle</th><th>Entry time</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in slots %}
+      <tr>
+        <td class="mono">{{ s.slot_number }}</td>
+        <td>{{ s.slot_type }}</td>
+        <td><span class="pill {{ s.status }}">{{ s.status }}</span></td>
+        <td class="mono">{{ s.vehicle_number or '' }}</td>
+        <td>{{ s.entry_time.replace('T', ' ') if s.entry_time else '' }}</td>
+        <td>
+          {% if s.status == 'Occupied' %}
+            {# Pre-fills the exit form with this vehicle #}
+            <a class="btn small" href="{{ url_for('attendant_dashboard', exit_vehicle=s.vehicle_number) }}#exit_vehicle">Exit</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

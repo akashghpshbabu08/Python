@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login - Mall Park{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Welcome to</p>
+    <h1>MALL <span class="accent">PARK</span></h1>
+    <p class="lead">Parking management for attendants and managers. Sign in to continue.</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="pull-up center-card">
+  <form class="glass" method="post" action="{{ url_for('login') }}">
+    <h2>Login</h2>
+    <p class="hint">Use your attendant or manager account</p>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" required autofocus autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button class="block" type="submit">Login</button>
+    <p class="note">Accounts are locked after 3 consecutive failed attempts.</p>
+  </form>
+</div>
+{% endblock %}

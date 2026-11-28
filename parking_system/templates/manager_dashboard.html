@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manager - Mall Park{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Welcome back, {{ session.username }}</p>
+    <h1>Manager Dashboard</h1>
+    <p class="lead">Live, read-only view of everything parked right now.</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+{# Read-only: there are deliberately no forms or entry/exit buttons on this page #}
+<section class="stats pull-up">
+  {% for vtype in ['Car', 'Bike'] %}
+  <div class="stat-card">
+    <h3>{{ vtype }} slots</h3>
+    <div class="stat-row"><span>Free</span><b class="free">{{ summary[vtype].free }}</b></div>
+    <div class="stat-row"><span>Occupied</span><b class="occupied">{{ summary[vtype].occupied }}</b></div>
+    <div class="stat-row"><span>{{ vtype }} amount</span><b>Rs. {{ amounts[vtype] }}</b></div>
+  </div>
+  {% endfor %}
+  <div class="stat-card">
+    <h3>Total amount</h3>
+    <div class="stat-row"><span>All vehicles</span><b>Rs. {{ amounts.Total }}</b></div>
+  </div>
+</section>
+
+<h2 class="section-title">Add a parking slot</h2>
+<div class="card">
+  <form class="panels" method="post" action="{{ url_for('add_slot') }}">
+    <div>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="slot_number">Slot number</label>
+      <input id="slot_number" name="slot_number" placeholder="e.g. C-06" required maxlength="20">
+    </div>
+    <div>
+      <label for="slot_type">Vehicle type</label>
+      <select id="slot_type" name="slot_type" required>
+        <option value="Car">Car</option>
+        <option value="Bike">Bike</option>
+      </select>
+      <button class="block" type="submit">Add slot</button>
+    </div>
+  </form>
+</div>
+
+<h2 class="section-title">Currently parked ({{ vehicles|length }})</h2>
+<div class="card">
+  {% if vehicles %}
+  <table>
+    <thead><tr><th>Slot</th><th>Type</th><th>Vehicle number</th><th>Arrival time</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for v in vehicles %}
+      <tr>
+        <td class="mono">{{ v.slot_number }}</td>
+        <td>{{ v.slot_type }}</td>
+        <td class="mono">{{ v.vehicle_number }}</td>
+        <td>{{ v.entry_time.strftime('%d %b %Y %H:%M') }}</td>
+        <td class="mono">Rs. {{ v.fee }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No vehicles are parked right now.</p>
+  {% endif %}
+</div>
+{% endblock %}

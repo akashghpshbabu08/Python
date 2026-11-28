@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Receipt - Mall Park{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Exit processed</p>
+    <h1>Parking <span class="accent">Receipt</span></h1>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="pull-up center-card">
+  <div class="card receipt">
+    <dl>
+      <div class="row"><dt>Vehicle</dt><dd class="mono">{{ receipt.vehicle_number }} ({{ receipt.slot_type }})</dd></div>
+      <div class="row"><dt>Slot released</dt><dd class="mono">{{ receipt.slot_number }}</dd></div>
+      <div class="row"><dt>Entry</dt><dd>{{ receipt.entry_time.strftime('%d %b %Y %H:%M') }}</dd></div>
+      <div class="row"><dt>Exit</dt><dd>{{ receipt.exit_time.strftime('%d %b %Y %H:%M') }}</dd></div>
+      <div class="row"><dt>Billed hours</dt><dd>{{ receipt.billed_hours }}</dd></div>
+    </dl>
+    <div class="total">
+      <span>Total fee{% if receipt.fee == 100 %} <small>(maximum applied)</small>{% endif %}</span>
+      <span class="amount">Rs. {{ receipt.fee }}</span>
+    </div>
+    <p style="margin:18px 0 0;text-align:center"><a class="btn" href="{{ url_for('attendant_dashboard') }}">Back to dashboard</a></p>
+  </div>
+</div>
+{% endblock %}

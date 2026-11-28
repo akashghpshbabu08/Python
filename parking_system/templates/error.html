@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} - Mall Park{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">Something went wrong</p>
+    <h1><span class="accent">{{ code }}</span></h1>
+    <p class="lead">{{ message }}</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<p style="text-align:center"><a class="btn" href="{{ url_for('dashboard') }}">Back to dashboard</a></p>
+{% endblock %}
